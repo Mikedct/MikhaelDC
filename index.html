@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Mikhael DC - CV">
+    <title>Mikhael DC</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Override kecil: CV yang simple & jarak antar bagian rapat -->
+    <style>
+        html { scroll-behavior: smooth; scroll-padding-top: 70px; }
+        .container { padding: 2rem 1.5rem; }
+        section { padding: 1.2rem 0; }
+        h2 { font-size: 1.6rem; margin-bottom: 0.8rem; }
+        p { margin-bottom: 0.6rem; }
+        .cv-intro { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.8rem; }
+        .cv-intro a {
+            color: var(--accent-purple); text-decoration: none; font-size: 0.9rem;
+            border: 1px solid var(--accent-purple); border-radius: 15px; padding: 0.2rem 0.8rem;
+        }
+        .cv-intro a:hover { background: var(--accent-purple); color: var(--bg-primary); }
+        .projects-grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+        .project-header { padding: 1rem; }
+        .project-card h3 { font-size: 1.1rem; margin-bottom: 0.2rem; }
+        .project-card p { margin-bottom: 0.4rem; font-size: 0.9rem; }
+        .project-body { padding: 1rem; }
+        .project-link { padding: 0.4rem 1rem; font-size: 0.85rem; }
+        .publication-item { padding: 1rem 1.2rem; margin-bottom: 0.8rem; }
+        .publication-meta { margin-bottom: 0.3rem; }
+        .publication-venue { margin-bottom: 0.3rem; }
+        footer { margin-top: 1.5rem; padding: 1rem; }
+        @media (max-width: 768px) { .container { padding: 1.5rem 1rem; } }
+    </style>
+</head>
+
+<script src="js/main.js"></script>
+
+<body>
+    <div class="bg-animation"><div class="pixel-grid"></div></div>
+
+    <div id="nav"></div>
+
+    <div class="container">
+        <!-- About Me -->
+        <section id="about">
+            <h2>About Me</h2>
+            <p>
+                Saya adalah mahasiswa Teknik Informatika dengan konsentrasi Data Science yang tertarik pada
+                Machine Learning dan matematika. Berlatar belakang jurusan MIPA dengan pemahaman yang kuat
+                tentang teknologi, khususnya data. Saya memiliki pengalaman berkontribusi nyata di organisasi kampus (HIMTI).
+            </p>
+            <p style="color: var(--text-secondary);">Python · R · SQL · Git · GitHub</p>
+            <div class="cv-intro">
+                <a href="https://github.com/Mikedct" target="_blank" rel="noopener">GitHub</a>
+                <a href="https://www.linkedin.com/in/mikhaeldc" target="_blank" rel="noopener">LinkedIn</a>
+                <a href="mailto:mikhael.dct@gmail.com">Email</a>
+            </div>
+        </section>
+
+        <!-- Project (otomatis dari GitHub) -->
+        <section id="projects">
+            <h2>Project</h2>
+            <div class="projects-grid" id="repo-list">
+                <p style="color: var(--text-secondary);">Memuat project dari GitHub...</p>
+            </div>
+        </section>
+
+        <!-- Publication -->
+        <section id="publications">
+            <h2>Publication</h2>
+            <div class="projects-grid" id="publication-list">
+                <p style="color: var(--text-secondary);">Memuat publikasi...</p>
+            </div>
+        </section>
+    </div>
+
+    <div id="footer"></div>
+
+    <script>
+        // Ganti dengan username GitHub kamu
+        const GITHUB_USER = "Mikedct";
+        // Opsional: isi nama repo yang mau ditampilkan; kosongkan [] untuk 6 repo terbaru
+        const PINNED = [];
+
+        const list = document.getElementById("repo-list");
+        const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+        fetch(`https://api.github.com/users/${GITHUB_USER}/repos?sort=updated&per_page=30`)
+            .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+            .then(repos => {
+                let items = repos.filter(r => !r.fork);
+                if (PINNED.length) items = items.filter(r => PINNED.includes(r.name));
+                items = items.slice(0, 6);
+                if (!items.length) throw new Error("empty");
+                list.innerHTML = items.map(r => `
+                    <div class="project-card">
+                        <div class="project-header">
+                            <h3>${esc(r.name)}</h3>
+                            <p>${esc(r.description) || "Tanpa deskripsi"}</p>
+                        </div>
+                        <div class="project-body">
+                            <div class="tech-tags">
+                                ${r.language ? `<span class="tech-tag">${esc(r.language)}</span>` : ""}
+                                <span class="tech-tag">★ ${r.stargazers_count}</span>
+                            </div>
+                            <a class="project-link" href="${esc(r.html_url)}" target="_blank" rel="noopener">Lihat di GitHub</a>
+                        </div>
+                    </div>`).join("");
+            })
+            .catch(() => {
+                list.innerHTML = `<p style="color: var(--text-secondary);">
+                    Project belum bisa dimuat. Pastikan GITHUB_USER sudah benar, atau lihat langsung di
+                    <a href="https://github.com/${GITHUB_USER}" target="_blank" rel="noopener" style="color: var(--accent-cyan);">GitHub</a>.</p>`;
+            });
+
+                    const pubList = document.getElementById("publication-list");
+
+        fetch("data/publications.json")
+            .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+            .then(items => {
+                items.sort((a, b) => b.year - a.year);
+                pubList.innerHTML = items.map(p => `
+                    <div class="project-card">
+                        <div class="project-header">
+                            <h3>${esc(p.title)}</h3>
+                            <p>${esc(p.authors)}</p>
+                            <p style="color: var(--accent-purple); font-weight: bold;">${esc(p.venue)} · ${esc(p.year)}</p>
+                        </div>
+                        <div class="project-body">
+                            <p>${esc(p.summary)}</p>
+                            <div class="tech-tags">
+                                <span class="tech-tag">${esc(p.type)}</span>
+                                ${(p.tags || []).map(t => `<span class="tech-tag">${esc(t)}</span>`).join("")}
+                            </div>
+                            ${p.link ? `<a class="project-link" href="${esc(p.link)}" target="_blank" rel="noopener">Baca Paper</a>` : ""}
+                            ${p.code ? `<a class="project-link" href="${esc(p.code)}" target="_blank" rel="noopener">Kode</a>` : ""}
+                        </div>
+                    </div>`).join("");
+            })
+            .catch(() => {
+                pubList.innerHTML = `<p style="color: var(--text-secondary);">Data publikasi belum bisa dimuat.</p>`;
+            });
+    </script>
+</body>
+</html>
